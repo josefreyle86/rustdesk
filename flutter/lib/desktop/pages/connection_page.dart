@@ -158,10 +158,10 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
       _svcStopped.value
           ? translate("Service is not running")
           : stateGlobal.svcStatus.value == SvcStatus.connecting
-              ? 'Conectando a la red Freylesoft…'
+              ? 'Conectando a la red…'
               : stateGlobal.svcStatus.value == SvcStatus.notReady
                   ? 'Sin conexión'
-                  : 'Conectado a la red Freylesoft',
+                  : 'Conectado a la red',
       style: TextStyle(fontSize: em),
     );
   }
