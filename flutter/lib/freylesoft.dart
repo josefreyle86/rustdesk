@@ -9,6 +9,11 @@ const kFreylesoftRoyal = Color(0xFF0033A1);
 const kFreylesoftDeep = Color(0xFF0D1D3B);
 const kFreylesoftSky = Color(0xFFBBD8F2);
 
+/// Horizontal gradient used in the top strip and behind "Tu escritorio".
+const kFreylesoftGradient = LinearGradient(
+  colors: [kFreylesoftDeep, kFreylesoftRoyal],
+);
+
 /// The FREYLESOFT wordmark as drawn on www.freylesoft.co.
 class FreylesoftWordmark extends StatelessWidget {
   final double fontSize;

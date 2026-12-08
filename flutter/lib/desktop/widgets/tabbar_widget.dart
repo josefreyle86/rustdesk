@@ -611,7 +611,7 @@ class _DesktopTabState extends State<DesktopTab>
   Widget _freylesoftBar(BuildContext context, Widget bar) {
     final theme = Theme.of(context);
     return Container(
-      color: kFreylesoftRoyal,
+      decoration: const BoxDecoration(gradient: kFreylesoftGradient),
       child: Theme(
         data: theme.copyWith(extensions: [
           ...theme.extensions.values.where((e) => e is! TabbarTheme),

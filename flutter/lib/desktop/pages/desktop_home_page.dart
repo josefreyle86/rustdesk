@@ -261,6 +261,25 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
+  Widget _freylesoftSettingsButton() {
+    return Tooltip(
+      message: translate('Settings'),
+      child: InkWell(
+        onTap: DesktopTabPage.onAddSetting,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withOpacity(0.4)),
+          ),
+          child: const Icon(Icons.more_vert, size: 18, color: Colors.white),
+        ),
+      ),
+    );
+  }
+
   Widget buildPopupMenu(BuildContext context) {
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
     RxBool hover = false.obs;
@@ -405,7 +424,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           children: [
             if (!isOutgoingOnly) buildPresetPasswordWarning(),
             if (!isOutgoingOnly)
-              Wrap(
+              Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(gradient: kFreylesoftGradient),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
+                child: Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 22,
@@ -415,7 +439,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? textColor : kFreylesoftDeep)),
+                          color: kFreylesoftSky)),
                   GestureDetector(
                     onDoubleTap: () {
                       Clipboard.setData(
@@ -427,14 +451,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       builder: (_, v, __) => Text(
                         v.text,
                         style: freylesoftIdStyle(
-                            fontSize: 52,
-                            color: isDark ? kFreylesoftSky : kFreylesoftRoyal),
+                            fontSize: 52, color: Colors.white),
                       ),
                     ),
                   ),
-                  buildPopupMenu(context),
+                  _freylesoftSettingsButton(),
                 ],
-              ).paddingSymmetric(vertical: 22, horizontal: 12),
+              ),
+              ),
             if (isOutgoingOnly)
               Align(
                 alignment: Alignment.centerRight,
@@ -445,7 +469,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
               ),
-            ),
+            ).paddingOnly(top: 4),
           ],
         );
       }),
