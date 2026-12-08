@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_hbb/common/widgets/peers_view.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/freylesoft.dart';
 import 'package:flutter_hbb/models/ab_model.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:flutter_hbb/models/cm_file_model.dart';
@@ -135,6 +136,8 @@ class FfiModel with ChangeNotifier {
   bool isRefreshing = false;
 
   Timer? timerScreenshot;
+  Timer? _freylesoftThumbTimer;
+  bool _freylesoftThumbPending = false;
 
   Rect? get rect => _rect;
   bool get isOriginalResolutionSet =>
@@ -262,6 +265,8 @@ class FfiModel with ChangeNotifier {
     clearPermissions();
     waitForImageTimer?.cancel();
     timerScreenshot?.cancel();
+    _freylesoftThumbTimer?.cancel();
+    _freylesoftThumbPending = false;
   }
 
   setConnectionType(
@@ -341,6 +346,7 @@ class FfiModel with ChangeNotifier {
         handleMultipleWindowsSession(evt, sessionId, peerId);
       } else if (name == 'peer_info') {
         handlePeerInfo(evt, peerId, false);
+        _scheduleFreylesoftThumb(sessionId);
       } else if (name == 'sync_peer_info') {
         handleSyncPeerInfo(evt, sessionId, peerId);
       } else if (name == 'sync_platform_additions') {
@@ -483,8 +489,43 @@ class FfiModel with ChangeNotifier {
     };
   }
 
+  // Freylesoft: a few seconds after connecting, save the remote screen
+  // quietly so the peer card shows it.
+  void _scheduleFreylesoftThumb(SessionID sessionId) {
+    if (!isDesktop || parent.target?.connType != ConnType.defaultConn) return;
+    _freylesoftThumbTimer?.cancel();
+    _freylesoftThumbTimer = Timer(const Duration(seconds: 5), () {
+      _freylesoftThumbTimer = null;
+      if (timerScreenshot != null || _pi.currentDisplay == kAllDisplayValue) {
+        return;
+      }
+      if (bind.sessionGetCommonSync(
+              sessionId: sessionId,
+              key: 'is_screenshot_supported',
+              param: '') !=
+          'true') {
+        return;
+      }
+      _freylesoftThumbPending = true;
+      bind.sessionTakeScreenshot(
+          sessionId: sessionId, display: _pi.currentDisplay);
+    });
+  }
+
   _handleScreenshot(
       Map<String, dynamic> evt, SessionID sessionId, String peerId) {
+    if (_freylesoftThumbPending) {
+      _freylesoftThumbPending = false;
+      if ((evt['msg'] ?? '').isEmpty) {
+        () async {
+          final path = await freylesoftThumbPath(peerId);
+          final res = await bind.sessionHandleScreenshot(
+              sessionId: sessionId, action: '0:$path');
+          if (res.isEmpty) await freylesoftShrinkThumb(path);
+        }();
+      }
+      return;
+    }
     timerScreenshot?.cancel();
     timerScreenshot = null;
     final msg = evt['msg'] ?? '';

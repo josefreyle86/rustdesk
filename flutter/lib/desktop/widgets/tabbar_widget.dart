@@ -7,6 +7,7 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide TabBarTheme;
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/freylesoft.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/remote_page.dart';
 import 'package:flutter_hbb/desktop/pages/view_camera_page.dart';
@@ -535,7 +536,9 @@ class _DesktopTabState extends State<DesktopTab>
                 SizedBox(
                   height:
                       showBottomDivider ? _kTabBarHeight - 1 : _kTabBarHeight,
-                  child: _buildBar(),
+                  child: tabType == DesktopTabType.main
+                      ? _freylesoftBar(context, _buildBar())
+                      : _buildBar(),
                 ),
                 if (showBottomDivider)
                   const Divider(
@@ -605,6 +608,20 @@ class _DesktopTabState extends State<DesktopTab>
             controller.tabType == DesktopTabType.install);
   }
 
+  Widget _freylesoftBar(BuildContext context, Widget bar) {
+    final theme = Theme.of(context);
+    return Container(
+      color: kFreylesoftRoyal,
+      child: Theme(
+        data: theme.copyWith(extensions: [
+          ...theme.extensions.values.where((e) => e is! TabbarTheme),
+          TabbarTheme.freylesoft,
+        ]),
+        child: bar,
+      ),
+    );
+  }
+
   Widget _buildBar() {
     final isIncomingHomePage = bind.isIncomingOnly() && isInHomePage();
     return Row(
@@ -648,9 +665,12 @@ class _DesktopTabState extends State<DesktopTab>
                       offstage: kUseCompatibleUiMode || isMacOS,
                       child: Row(children: [
                         Offstage(
-                          offstage: !showLogo,
+                          offstage: !showLogo ||
+                              tabType == DesktopTabType.main,
                           child: loadIcon(16),
                         ),
+                        if (tabType == DesktopTabType.main)
+                          const FreylesoftWordmark().marginOnly(left: 12),
                         Offstage(
                             offstage: !showTitle,
                             child: const Text(
@@ -1480,6 +1500,18 @@ class TabbarTheme extends ThemeExtension<TabbarTheme> {
       hoverColor: Colors.white54,
       closeHoverColor: Colors.white,
       selectedTabBackgroundColor: Colors.white54);
+
+  static const freylesoft = TabbarTheme(
+      selectedTabIconColor: Colors.white,
+      unSelectedTabIconColor: kFreylesoftSky,
+      selectedTextColor: Colors.white,
+      unSelectedTextColor: kFreylesoftSky,
+      selectedIconColor: Colors.white,
+      unSelectedIconColor: Colors.white,
+      dividerColor: Color(0x33FFFFFF),
+      hoverColor: Colors.white24,
+      closeHoverColor: Colors.white,
+      selectedTabBackgroundColor: Colors.white24);
 
   static const dark = TabbarTheme(
       selectedTabIconColor: MyTheme.accent,

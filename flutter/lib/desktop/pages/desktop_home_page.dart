@@ -9,6 +9,7 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/freylesoft.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
@@ -396,11 +397,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget buildWorkstationHeader(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Consumer<ServerModel>(builder: (context, model, child) {
-        final showOneTime = model.approveMode != 'click' &&
-            model.verificationMethod != kUsePermanentPassword;
         return Column(
           children: [
             if (!isOutgoingOnly) buildPresetPasswordWarning(),
@@ -408,11 +408,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 20,
+                spacing: 22,
                 runSpacing: 6,
                 children: [
                   Text(translate("Your Desktop"),
-                      style: TextStyle(fontSize: 20, color: textColor)),
+                      style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? textColor : kFreylesoftDeep)),
                   GestureDetector(
                     onDoubleTap: () {
                       Clipboard.setData(
@@ -423,52 +426,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       valueListenable: model.serverId,
                       builder: (_, v, __) => Text(
                         v.text,
-                        style: const TextStyle(
-                            fontSize: 42,
-                            fontWeight: FontWeight.w500,
-                            color: MyTheme.accent),
+                        style: freylesoftIdStyle(
+                            fontSize: 52,
+                            color: isDark ? kFreylesoftSky : kFreylesoftRoyal),
                       ),
                     ),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('${translate("Password")}: ',
-                          style: TextStyle(
-                              fontSize: 14,
-                              color: textColor?.withOpacity(0.6))),
-                      GestureDetector(
-                        onDoubleTap: () {
-                          if (showOneTime) {
-                            Clipboard.setData(
-                                ClipboardData(text: model.serverPasswd.text));
-                            showToast(translate("Copied"));
-                          }
-                        },
-                        child: ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: model.serverPasswd,
-                          builder: (_, v, __) => Text(v.text,
-                              style: const TextStyle(fontSize: 18)),
-                        ),
-                      ),
-                      if (showOneTime)
-                        IconButton(
-                          tooltip: translate('Refresh Password'),
-                          icon: const Icon(Icons.refresh, size: 20),
-                          onPressed: () => bind.mainUpdateTemporaryPassword(),
-                        ),
-                      if (!bind.isDisableSettings())
-                        IconButton(
-                          tooltip: translate('Change Password'),
-                          icon: const Icon(Icons.edit, size: 18),
-                          onPressed: () => DesktopSettingPage.switch2page(
-                              SettingsTabKey.safety),
-                        ),
-                    ],
-                  ),
                   buildPopupMenu(context),
                 ],
-              ).paddingSymmetric(vertical: 18, horizontal: 12),
+              ).paddingSymmetric(vertical: 22, horizontal: 12),
             if (isOutgoingOnly)
               Align(
                 alignment: Alignment.centerRight,

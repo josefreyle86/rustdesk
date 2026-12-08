@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/freylesoft.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
@@ -461,9 +462,10 @@ class _ConnectionPageState extends State<ConnectionPage>
                           enableSuggestions: false,
                           keyboardType: TextInputType.visiblePassword,
                           focusNode: fieldFocusNode,
-                          style: const TextStyle(
-                            fontFamily: 'WorkSans',
-                            fontSize: 22,
+                          style: TextStyle(
+                            fontFamily:
+                                widget.header != null ? 'Manrope' : 'WorkSans',
+                            fontSize: widget.header != null ? 15 : 22,
                             height: 1.4,
                           ),
                           maxLines: 1,
@@ -475,8 +477,9 @@ class _ConnectionPageState extends State<ConnectionPage>
                               hintText: _idInputFocused.value
                                   ? null
                                   : translate('Enter Remote ID'),
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 13)),
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: widget.header != null ? 12 : 15,
+                                  vertical: widget.header != null ? 9 : 13)),
                           controller: fieldTextEditingController,
                           inputFormatters: [IDTextInputFormatter()],
                           onChanged: (v) {
@@ -559,8 +562,17 @@ class _ConnectionPageState extends State<ConnectionPage>
             );
     final buttons = Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                 SizedBox(
-                  height: 28.0,
+                  height: widget.header != null ? 36.0 : 28.0,
                   child: ElevatedButton(
+                    style: widget.header != null
+                        ? ElevatedButton.styleFrom(
+                            backgroundColor: kFreylesoftRoyal,
+                            foregroundColor: Colors.white,
+                            textStyle: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 16))
+                        : null,
                     onPressed: () {
                       onConnect();
                     },
@@ -569,8 +581,8 @@ class _ConnectionPageState extends State<ConnectionPage>
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  height: 28.0,
-                  width: 28.0,
+                  height: widget.header != null ? 36.0 : 28.0,
+                  width: widget.header != null ? 36.0 : 28.0,
                   decoration: BoxDecoration(
                     border: Border.all(color: Theme.of(context).dividerColor),
                     borderRadius: BorderRadius.circular(8),
