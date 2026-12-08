@@ -59,6 +59,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget build(BuildContext context) {
     super.build(context);
     final isIncomingOnly = bind.isIncomingOnly();
+    if (!isIncomingOnly) {
+      return _buildBlock(
+          child: Container(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: ConnectionPage(header: buildWorkstationHeader(context)),
+      ));
+    }
     return _buildBlock(
         child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,6 +390,99 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           ),
         ],
       ),
+    );
+  }
+
+  Widget buildWorkstationHeader(BuildContext context) {
+    final isOutgoingOnly = bind.isOutgoingOnly();
+    final textColor = Theme.of(context).textTheme.titleLarge?.color;
+    return ChangeNotifierProvider.value(
+      value: gFFI.serverModel,
+      child: Consumer<ServerModel>(builder: (context, model, child) {
+        final showOneTime = model.approveMode != 'click' &&
+            model.verificationMethod != kUsePermanentPassword;
+        return Column(
+          children: [
+            if (!isOutgoingOnly) buildPresetPasswordWarning(),
+            if (!isOutgoingOnly)
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 20,
+                runSpacing: 6,
+                children: [
+                  Text(translate("Your Desktop"),
+                      style: TextStyle(fontSize: 20, color: textColor)),
+                  GestureDetector(
+                    onDoubleTap: () {
+                      Clipboard.setData(
+                          ClipboardData(text: model.serverId.text));
+                      showToast(translate("Copied"));
+                    },
+                    child: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: model.serverId,
+                      builder: (_, v, __) => Text(
+                        v.text,
+                        style: const TextStyle(
+                            fontSize: 42,
+                            fontWeight: FontWeight.w500,
+                            color: MyTheme.accent),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('${translate("Password")}: ',
+                          style: TextStyle(
+                              fontSize: 14,
+                              color: textColor?.withOpacity(0.6))),
+                      GestureDetector(
+                        onDoubleTap: () {
+                          if (showOneTime) {
+                            Clipboard.setData(
+                                ClipboardData(text: model.serverPasswd.text));
+                            showToast(translate("Copied"));
+                          }
+                        },
+                        child: ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: model.serverPasswd,
+                          builder: (_, v, __) => Text(v.text,
+                              style: const TextStyle(fontSize: 18)),
+                        ),
+                      ),
+                      if (showOneTime)
+                        IconButton(
+                          tooltip: translate('Refresh Password'),
+                          icon: const Icon(Icons.refresh, size: 20),
+                          onPressed: () => bind.mainUpdateTemporaryPassword(),
+                        ),
+                      if (!bind.isDisableSettings())
+                        IconButton(
+                          tooltip: translate('Change Password'),
+                          icon: const Icon(Icons.edit, size: 18),
+                          onPressed: () => DesktopSettingPage.switch2page(
+                              SettingsTabKey.safety),
+                        ),
+                    ],
+                  ),
+                  buildPopupMenu(context),
+                ],
+              ).paddingSymmetric(vertical: 18, horizontal: 12),
+            if (isOutgoingOnly)
+              Align(
+                alignment: Alignment.centerRight,
+                child: buildPopupMenu(context),
+              ).paddingAll(8),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 

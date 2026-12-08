@@ -189,7 +189,11 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget {
-  const ConnectionPage({Key? key}) : super(key: key);
+  const ConnectionPage({Key? key, this.header}) : super(key: key);
+
+  /// When set, the page uses a full-width address bar on top and shows
+  /// this widget between the bar and the peer list.
+  final Widget? header;
 
   @override
   State<ConnectionPage> createState() => _ConnectionPageState();
@@ -304,6 +308,19 @@ class _ConnectionPageState extends State<ConnectionPage>
   @override
   Widget build(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
+    if (widget.header != null) {
+      return Column(
+        children: [
+          _buildRemoteIDTextField(context),
+          const Divider(height: 1),
+          widget.header!,
+          const Divider(height: 1),
+          Expanded(child: PeerTabPage().paddingOnly(left: 12.0, top: 8)),
+          if (!isOutgoingOnly) const Divider(height: 1),
+          if (!isOutgoingOnly) OnlineStatusWidget()
+        ],
+      );
+    }
     return Column(
       children: [
         Expanded(
@@ -378,17 +395,7 @@ class _ConnectionPageState extends State<ConnectionPage>
   /// UI for the remote ID TextField.
   /// Search for a peer.
   Widget _buildRemoteIDTextField(BuildContext context) {
-    var w = Container(
-      width: 320 + 20 * 2,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-      decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(13)),
-          border: Border.all(color: Theme.of(context).colorScheme.background)),
-      child: Ink(
-        child: Column(
-          children: [
-            getConnectionPageTitle(context, false).marginOnly(bottom: 15),
-            Row(
+    final inputRow = Row(
               children: [
                 Expanded(
                     child: RawAutocomplete<Peer>(
@@ -549,10 +556,8 @@ class _ConnectionPageState extends State<ConnectionPage>
                   },
                 )),
               ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 13.0),
-              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            );
+    final buttons = Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                 SizedBox(
                   height: 28.0,
                   child: ElevatedButton(
@@ -656,7 +661,33 @@ class _ConnectionPageState extends State<ConnectionPage>
                     ),
                   ),
                 ),
-              ]),
+              ]);
+    if (widget.header != null) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+        child: Row(
+          children: [
+            Expanded(child: inputRow),
+            const SizedBox(width: 12),
+            buttons,
+          ],
+        ),
+      );
+    }
+    var w = Container(
+      width: 320 + 20 * 2,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+      decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(13)),
+          border: Border.all(color: Theme.of(context).colorScheme.background)),
+      child: Ink(
+        child: Column(
+          children: [
+            getConnectionPageTitle(context, false).marginOnly(bottom: 15),
+            inputRow,
+            Padding(
+              padding: const EdgeInsets.only(top: 13.0),
+              child: buttons,
             ),
           ],
         ),
