@@ -228,8 +228,8 @@ jobs:
       - name: Use own rendezvous server
         shell: bash
         env:
-          MY_RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
-          MY_RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
+          MY_RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER || 'freylesoft.synology.me' }}
+          MY_RS_PUB_KEY: ${{ secrets.RS_PUB_KEY || 'WkohO7iN9PQjiFtXVmceqjrd9F2ZJhWulcKCTw7Z3F0=' }}
         run: |
           if [ -z "$MY_RENDEZVOUS_SERVER" ] || [ -z "$MY_RS_PUB_KEY" ]; then
             echo "No own server configured"; exit 0
