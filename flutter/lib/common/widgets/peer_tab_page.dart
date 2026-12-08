@@ -1,3 +1,4 @@
+import 'package:flutter_hbb/freylesoft.dart';
 import 'dart:ui' as ui;
 
 import 'package:bot_toast/bot_toast.dart';
@@ -155,7 +156,8 @@ class _PeerTabPageState extends State<PeerTabPage>
               borderRadius: BorderRadius.circular(6));
           final decoBorder = BoxDecoration(
               border: Border(
-            bottom: BorderSide(width: 2, color: color!),
+            bottom: BorderSide(
+                width: 2, color: isDesktop ? kFreylesoftRoyal : color!),
           ));
           counter += 1;
           return ReorderableDragStartListener(
@@ -170,7 +172,19 @@ class _PeerTabPageState extends State<PeerTabPage>
                         decoration: (hover.value
                             ? (selected ? decoBorder : deco)
                             : (selected ? decoBorder : null)),
-                        child: Icon(model.tabIcon(t), color: color)
+                        // Freylesoft: text labels (Favoritos, Recientes) on desktop.
+                        child: (isDesktop
+                                ? Text(model.tabTooltip(t),
+                                        style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: selected
+                                                ? FontWeight.w600
+                                                : FontWeight.w400,
+                                            color: selected
+                                                ? const Color(0xFF253746)
+                                                : const Color(0xFF5B6B7A)))
+                                    .paddingSymmetric(vertical: 8)
+                                : Icon(model.tabIcon(t), color: color))
                             .paddingSymmetric(horizontal: 4),
                       ).paddingSymmetric(horizontal: 4),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
